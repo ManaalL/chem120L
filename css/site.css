@@ -184,3 +184,20 @@ footer.foot { max-width: 1180px; margin: 0 auto; padding: 22px; color: var(--fai
   .player { grid-template-columns: 1fr; } .side { border-left: 0; border-top: 1px solid var(--line); }
   .stage { min-height: 340px; } .nav a { padding: 6px 8px; font-size: 13px; }
 }
+
+/* I don't know walkthrough */
+.idk-row { margin-top: 12px; }
+.teach { margin-top: 14px; padding: 16px 18px; border-radius: 16px; background: linear-gradient(135deg, rgba(143,130,201,.1), rgba(79,165,160,.08)); border: 1px solid rgba(143,130,201,.25); }
+.teach-head { display: flex; justify-content: space-between; align-items: center; }
+.teach .dots { display: flex; gap: 4px; }
+.teach .dots i { width: 18px; height: 5px; border-radius: 99px; background: rgba(120,145,175,.25); }
+.teach .dots i.on { background: var(--lav); }
+.tsteps { margin: 10px 0 0; padding-left: 22px; }
+.tsteps li { margin-bottom: 10px; font-size: 15.5px; }
+.tsteps li.new { animation: rise .35s ease; }
+.tsteps .sub { color: var(--muted); font-size: 14.5px; margin-top: 4px; }
+.tsteps .elim { margin: 6px 0 0; padding-left: 18px; color: var(--muted); }
+.tf { display: inline-block; margin-left: 8px; font-size: 12.5px; font-weight: 600; padding: 1px 9px; border-radius: 99px; }
+.tf.t { background: rgba(60,154,116,.14); color: var(--ok); }
+.tf.f { background: rgba(201,86,107,.12); color: var(--bad); }
+@keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }

@@ -144,17 +144,18 @@ function quiz() {
   setTAContext({ step: null });
   const rng = makeRng();
   const bank = (E.quiz || []).map(q => prepare(q, rng));
-  const gen = (E.gens || []).map(g => g(rng));
-  const qs = shuffle([...shuffle(bank, rng).slice(0, 8), ...shuffle(gen, rng).slice(0, 2)], rng);
+  const bank2 = bank.map(q => ({ ...q, expId: E.id, src: E.code }));
+  const gen = (E.gens || []).map(g => ({ ...g(rng), regen: () => g(rng), expId: E.id, src: E.code }));
+  const qs = shuffle([...shuffle(bank2, rng).slice(0, 8), ...shuffle(gen, rng).slice(0, 2)], rng);
   runPractice(pane, qs, { key: `quiz:${id}`, title: 'Quiz', onDone: () => quiz() });
 }
 
 function test() {
   setTAContext({ step: null });
   const rng = makeRng();
-  const pool = [...(E.quiz || []), ...(E.test || [])].map(q => ({ ...prepare(q, rng), src: E.code }));
+  const pool = [...(E.quiz || []), ...(E.test || [])].map(q => ({ ...prepare(q, rng), src: E.code, expId: E.id }));
   const gen = [];
-  (E.gens || []).forEach(g => { gen.push({ ...g(rng), src: E.code }); gen.push({ ...g(rng), src: E.code }); });
+  (E.gens || []).forEach(g => { gen.push({ ...g(rng), src: E.code, expId: E.id }); gen.push({ ...g(rng), src: E.code, expId: E.id }); });
   const qs = shuffle([...shuffle(pool, rng).slice(0, 14), ...shuffle(gen, rng).slice(0, 6)], rng);
   pane.innerHTML = '';
   const intro = document.createElement('div');

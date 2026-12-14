@@ -36,9 +36,9 @@ const src = e => e.code || 'Safety & techniques';
 function build(mix, rng) {
   const qs = [];
   mix.forEach(([e, nStatic, nGen]) => {
-    const st = shuffle([...(e.quiz || []), ...(e.test || [])], rng).slice(0, nStatic).map(q => ({ ...prepare(q, rng), src: src(e) }));
+    const st = shuffle([...(e.quiz || []), ...(e.test || [])], rng).slice(0, nStatic).map(q => ({ ...prepare(q, rng), src: src(e), expId: e.id }));
     const gs = []; const g = e.gens || [];
-    for (let k = 0; k < nGen; k++) gs.push({ ...g[k % g.length](rng), src: src(e) });
+    for (let k = 0; k < nGen; k++) { const gg = g[k % g.length]; gs.push({ ...gg(rng), src: src(e), expId: e.id }); }
     qs.push(...st, ...gs);
   });
   return shuffle(qs, rng);
@@ -53,8 +53,8 @@ function start(m) {
   const back = () => { pick.style.display = ''; run.innerHTML = ''; };
   if (m === 'full') runExam(run, build(FULL, rng), { key: 'mock:full', title: 'Full mock exam', minutes: 120, onDone: () => start('full') });
   else if (m === 'short') runExam(run, build(SHORT, rng), { key: 'mock:short', title: '20-question set', minutes: 48, onDone: () => start('short') });
-  else if (m === 'calc') { const qs = []; all.forEach(e => (e.gens || []).forEach(g => qs.push({ ...g(rng), src: src(e) }))); runPractice(run, shuffle(qs, rng), { title: 'Calculation drill', onDone: () => start('calc') }); }
-  else if (m === 'odd') { const qs = []; all.forEach(e => [...(e.quiz || []), ...(e.test || [])].filter(q => q.type === 'odd').forEach(q => qs.push({ ...q, src: src(e) }))); runPractice(run, shuffle(qs, rng), { title: 'Odd one out', onDone: () => start('odd') }); }
+  else if (m === 'calc') { const qs = []; all.forEach(e => (e.gens || []).forEach(g => qs.push({ ...g(rng), src: src(e), expId: e.id, regen: () => g(rng) }))); runPractice(run, shuffle(qs, rng), { title: 'Calculation drill', onDone: () => start('calc') }); }
+  else if (m === 'odd') { const qs = []; all.forEach(e => [...(e.quiz || []), ...(e.test || [])].filter(q => q.type === 'odd').forEach(q => qs.push({ ...q, src: src(e), expId: e.id }))); runPractice(run, shuffle(qs, rng), { title: 'Odd one out', onDone: () => start('odd') }); }
   scrollTo(0, 0);
 }
 document.querySelectorAll('[data-m]').forEach(x => x.onclick = () => start(x.dataset.m));
