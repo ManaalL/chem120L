@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CHEM 120L Lab Sim · University of Waterloo</title>
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+<main class="wrap" id="main">
+  <section class="hero">
+    <div>
+      <div class="sticker">University of Waterloo · CHEM 120L</div>
+      <h1>Do the lab before you do the lab.</h1>
+      <p class="lead">Five experiments you can read, watch, zoom into at the molecular level and then run yourself in a 3D lab, with a TA marking your technique. Then test yourself the way the exam will.</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <a class="btn" href="experiment.html?id=1">Start with Experiment 1</a>
+        <a class="btn ghost" href="exam.html">Exam practice</a>
+        <a class="btn ghost" href="lab.html?mode=open">Open lab</a>
+      </div>
+      <div class="countdown" id="cd"></div>
+    </div>
+    <div class="hero-art"><canvas id="hero"></canvas></div>
+  </section>
+  <div class="sticker dark" style="margin-bottom:10px">Experiments</div>
+  <div class="grid g3" id="cards"></div>
+  <div class="grid g3" style="margin-top:16px">
+    <a class="cab pad handle expcard" href="exam.html" style="--c:#c4122f"><div class="num">EXAM</div><h3>Mock exams</h3><p>50 multiple-choice questions in 2 hours, mixed across all five experiments, safety and techniques. New numbers every time.</p></a>
+    <a class="cab pad handle expcard" href="lab.html?mode=open" style="--c:#4f7db5"><div class="num">OPEN LAB</div><h3>Free bench</h3><p>Every chemical and every piece of glassware from the course. Mix anything and see what happens, down to the molecules.</p></a>
+    <a class="cab pad handle expcard" href="experiment.html?id=gen" style="--c:#5e666e"><div class="num">ALL EXPERIMENTS</div><h3>Safety, techniques & reports</h3><p>Glassware accuracy, sig figs, the Bunsen burner, burette and pipette technique, and how reports are marked.</p></a>
+  </div>
+</main>
+<script type="module">
+import { chrome } from './js/common.js';
+import { EXPS } from './js/content/index.js';
+import { fmt, store } from './js/util.js';
+import { Scene } from './js/scene.js';
+chrome('home');
+document.getElementById('cards').innerHTML = EXPS.map(e => {
+  const q = store('quiz:' + e.id) || 0, t = store('test:' + e.id) || 0;
+  return `<a class="cab expcard" href="experiment.html?id=${e.id}" style="--c:${e.color}"><div class="bar"></div><div class="pad" style="padding-top:12px">
+    <div class="num">${e.code.toUpperCase()}</div><h3>${fmt(e.title)}</h3><p>${fmt(e.subtitle)}</p>
+    <div class="chips"><span class="pill">${e.steps.length} steps</span><span class="pill">Quiz best ${q}%</span><span class="pill">Test best ${t}%</span></div>
+    <div class="progress" style="margin-top:10px"><i style="width:${Math.max(q, t)}%"></i></div></div></a>`;
+}).join('');
+// countdown to Wed Dec 16 2026 12:30 Eastern
+const exam = new Date('2026-12-16T12:30:00-05:00');
+const cd = document.getElementById('cd');
+const tick = () => { const ms = exam - Date.now(); if (ms <= 0) { cd.textContent = ''; return; } const h = Math.floor(ms / 36e5), m = Math.floor(ms % 36e5 / 6e4); cd.innerHTML = `Fall 2026 lab exam: Wed Dec 16, 12:30 pm · <b>${h} h ${m} min</b> away`; };
+tick(); setInterval(tick, 30000);
+// hero animation: titration reaching the end point, looping
+const sc = new Scene(document.getElementById('hero'));
+const specs = [
+  { vessel: 'erlenmeyer', liquid: { color: '#f3f5f6', to: '#f7c9dc', level: 0.15, toLevel: 0.3 }, burette: true, swirl: true },
+  { vessel: 'beaker', snorkel: true, liquid: { color: '#3c9bd1', to: '#eef0ee', level: 0.28 }, solid: { kind: 'chunks', color: '#9aa1a8', to: '#a8552b', amount: 0.2, toAmount: 0.4 }, bubbles: 1, swirl: true },
+  { vessel: 'spectro', lines: [656.3, 486.1, 434.0, 410.2] },
+];
+let k = 0, t = 0, last = performance.now();
+sc.set(specs[0]);
+const loop = now => { const dt = Math.min(.05, (now - last) / 1000); last = now; t += dt / 7; if (t > 1.25) { t = 0; k = (k + 1) % specs.length; sc.set(specs[k]); } sc.draw(Math.min(1, t), dt); requestAnimationFrame(loop); };
+addEventListener('resize', () => sc.resize());
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exam practice · CHEM 120L Lab Sim</title>
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+<main class="wrap" id="main">
+  <div class="sticker">Final lab exam</div>
+  <h1>Exam practice</h1>
+  <p class="lead">The real exam: 50 multiple-choice questions, 2 hours, calculator allowed, all constants and equations given. Every calculation type from your pre-labs and post-lab reports shows up again. These mock exams follow the same mix.</p>
+  <div id="pick">
+    <div class="grid g2" style="margin:20px 0">
+      <div class="cab pad handle"><div class="sticker">Full mock</div><h3>50 questions · 2 hours</h3><p>Mixed across all five experiments plus safety, techniques and reports, weighted like the exam overview (Exp 2 and 5 calculation-heavy, Exp 4 theory-heavy).</p><button class="btn red" data-m="full">Start full mock exam</button> <span id="best" style="font-size:14px;color:var(--muted);margin-left:8px"></span></div>
+      <div class="cab pad handle"><div class="sticker">Short set</div><h3>20 questions · 48 min</h3><p>Same mix, smaller. Good for a 45 minute session between other studying.</p><button class="btn" data-m="short">Start 20-question set</button></div>
+      <div class="cab pad handle"><div class="sticker">Calculation drill</div><h3>Every calculation type</h3><p>Only calculations, with the full worked solution after each one. Numbers change every time, so you can repeat until it sticks.</p><button class="btn blue" data-m="calc">Start calculation drill</button></div>
+      <div class="cab pad handle"><div class="sticker">Odd one out</div><h3>The exam's favourite format</h3><p>Four true and one false, or four false and one true. Mark each statement T or F in your head, then pick the one that does not match.</p><button class="btn" data-m="odd">Start odd-one-out drill</button></div>
+    </div>
+    <div class="cab pad"><h3>How the exam is built (from the course overview)</h3>
+      <ul><li>Safety information from the manual introduction</li><li>Appendix C techniques: anything you were told to review is likely a question</li><li>Why a reagent was added, but never memorized volumes</li><li>Theory for every experiment: read the background pages</li><li>Stoichiometry with correct significant figures: solutions, concentrations, limiting reactant, theoretical yield</li><li>Glassware, how to use it, and how accurate it is</li></ul></div>
+  </div>
+  <div id="run"></div>
+</main>
+<script type="module">
+import { chrome, setTAContext } from './js/common.js';
+import { EXPS, GENERAL } from './js/content/index.js';
+import { makeRng, shuffle, store } from './js/util.js';
+import { prepare, runExam, runPractice } from './js/quiz.js';
+chrome('exam');
+setTAContext({ exp: null, step: null });
+const b = store('mock:full'); if (b) document.getElementById('best').textContent = `Best: ${b}%`;
+const all = [...EXPS, GENERAL];
+const src = e => e.code || 'Safety & techniques';
+function build(mix, rng) {
+  const qs = [];
+  mix.forEach(([e, nStatic, nGen]) => {
+    const st = shuffle([...(e.quiz || []), ...(e.test || [])], rng).slice(0, nStatic).map(q => ({ ...prepare(q, rng), src: src(e) }));
+    const gs = []; const g = e.gens || [];
+    for (let k = 0; k < nGen; k++) gs.push({ ...g[k % g.length](rng), src: src(e) });
+    qs.push(...st, ...gs);
+  });
+  return shuffle(qs, rng);
+}
+const [e1, e2, e3, e4, e5] = EXPS;
+const FULL = [[GENERAL, 7, 1], [e1, 6, 3], [e2, 5, 5], [e3, 5, 3], [e4, 6, 2], [e5, 3, 4]];
+const SHORT = [[GENERAL, 3, 0], [e1, 2, 1], [e2, 2, 2], [e3, 2, 1], [e4, 3, 1], [e5, 1, 2]];
+const pick = document.getElementById('pick'), run = document.getElementById('run');
+function start(m) {
+  const rng = makeRng();
+  pick.style.display = 'none'; run.innerHTML = '';
+  const back = () => { pick.style.display = ''; run.innerHTML = ''; };
+  if (m === 'full') runExam(run, build(FULL, rng), { key: 'mock:full', title: 'Full mock exam', minutes: 120, onDone: () => start('full') });
+  else if (m === 'short') runExam(run, build(SHORT, rng), { key: 'mock:short', title: '20-question set', minutes: 48, onDone: () => start('short') });
+  else if (m === 'calc') { const qs = []; all.forEach(e => (e.gens || []).forEach(g => qs.push({ ...g(rng), src: src(e) }))); runPractice(run, shuffle(qs, rng), { title: 'Calculation drill', onDone: () => start('calc') }); }
+  else if (m === 'odd') { const qs = []; all.forEach(e => [...(e.quiz || []), ...(e.test || [])].filter(q => q.type === 'odd').forEach(q => qs.push({ ...q, src: src(e) }))); runPractice(run, shuffle(qs, rng), { title: 'Odd one out', onDone: () => start('odd') }); }
+  scrollTo(0, 0);
+}
+document.querySelectorAll('[data-m]').forEach(x => x.onclick = () => start(x.dataset.m));
+</script>
+</body>
+</html>
