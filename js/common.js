@@ -6,11 +6,11 @@ export function chrome(active) {
     ['index.html', 'Home', 'home'],
     ...EXPS.map(e => [`experiment.html?id=${e.id}`, e.code, 'e' + e.id]),
     ['lab.html?mode=open', 'Open Lab', 'open'],
-    ['experiment.html?id=gen', 'Safety & Techniques', 'gen'],
-    ['exam.html', 'Exam Practice', 'exam'],
+    ['experiment.html?id=gen', 'Techniques', 'gen'],
+    ['exam.html', 'Exam', 'exam'],
   ];
   const top = el('header', { class: 'topbar' }, `<div class="in">
-    <a class="brand" href="index.html"><span class="mark">CHEM 120L</span><span class="tag">LAB SIM</span></a>
+    <a class="brand" href="index.html"><span class="orb"></span><span class="mark">CHEM 120L <i>Lab</i></span></a>
     <nav class="nav">${links.map(([h, t, k]) => `<a href="${h}" class="${k === active ? 'on' : ''}">${t}</a>`).join('')}</nav></div>`);
   document.body.prepend(top);
   const foot = el('footer', { class: 'foot' }, `Built for University of Waterloo CHEM 120L students. Content follows the CHEM 120L lab manual (Experiments 1-5, Appendices A-C). Not an official course resource: when this site and your manual or TA disagree, your manual and TA win.`);

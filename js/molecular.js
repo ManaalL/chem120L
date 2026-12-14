@@ -66,7 +66,7 @@ export class Molecular {
   draw(progress, dt) {
     const ctx = this.ctx; this.time += dt;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.fillStyle = '#0f1720'; ctx.fillRect(0, 0, this.c.width, this.c.height);
+    const g = ctx.createRadialGradient(this.c.width * .5, this.c.height * .4, 10, this.c.width * .5, this.c.height * .5, this.c.width * .8); g.addColorStop(0, '#1b2a44'); g.addColorStop(1, '#0e1626'); ctx.fillStyle = g; ctx.fillRect(0, 0, this.c.width, this.c.height);
     ctx.setTransform(this.scale, 0, 0, this.scale, this.ox, this.oy);
     if (!this.zoom) return;
     // grid
@@ -78,7 +78,7 @@ export class Molecular {
       ctx.strokeStyle = 'rgba(160,200,240,.25)';
       for (let r = 1; r <= 3; r++) { ctx.beginPath(); ctx.ellipse(400, 250, 60 * r, 48 * r, 0, 0, 7); ctx.stroke(); }
       ctx.fillStyle = '#ff8a65'; ctx.beginPath(); ctx.arc(400, 250, 16, 0, 7); ctx.fill();
-      ctx.fillStyle = '#fff'; ctx.font = '11px IBM Plex Mono'; ctx.textAlign = 'center'; ctx.fillText('nucleus', 400, 282); ctx.textAlign = 'left';
+      ctx.fillStyle = '#fff'; ctx.font = '11px DM Sans'; ctx.textAlign = 'center'; ctx.fillText('nucleus', 400, 282); ctx.textAlign = 'left';
     }
     // apply changes
     (this.zoom.changes || []).forEach(ch => {
@@ -125,7 +125,7 @@ export class Molecular {
     });
     // legend
     const seen = []; this.zoom.species.forEach(s => { if (s.label && !seen.find(x => x.label === s.label) && this.parts.some(p => p.id === s.id && p.alive > 0)) seen.push(s); });
-    ctx.font = '12px IBM Plex Mono';
+    ctx.font = '12px DM Sans';
     seen.slice(0, 7).forEach((s, i) => { ctx.fillStyle = s.color; ctx.beginPath(); ctx.arc(24, 22 + i * 20, 6, 0, 7); ctx.fill(); ctx.fillStyle = '#cfe0ee'; ctx.fillText(s.label, 36, 26 + i * 20); });
   }
   emit(p, toId) {
@@ -142,7 +142,7 @@ export class Molecular {
     if (s.mode !== 'orbit') {
       const lum = lumOf(s.color);
       ctx.fillStyle = lum > .55 ? '#1c1f22' : '#ffffff';
-      ctx.font = `${s.label.length > 5 ? 8 : 10}px IBM Plex Mono`; ctx.textAlign = 'center'; ctx.fillText(s.label, p.x, p.y + 3.5); ctx.textAlign = 'left';
+      ctx.font = `${s.label.length > 5 ? 8 : 10}px DM Sans`; ctx.textAlign = 'center'; ctx.fillText(s.label, p.x, p.y + 3.5); ctx.textAlign = 'left';
     }
     ctx.globalAlpha = 1;
   }

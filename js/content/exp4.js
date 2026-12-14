@@ -7,7 +7,7 @@ const exp4 = {
   code: 'Exp 4',
   title: 'Synthesis of Acetaminophen',
   subtitle: 'One-step organic synthesis, isolation, recrystallization and melting point',
-  color: '#2e7d4f',
+  color: '#4f9b86',
   report: 'Modified formal report (report sheets + formal introduction)',
   techniques: ['Water bath on a hot plate', 'Vacuum filtration', 'Recrystallization', 'Melting point (MelTemp)', 'Top-loading balance'],
   examFocus: [

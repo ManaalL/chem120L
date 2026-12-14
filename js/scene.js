@@ -79,14 +79,14 @@ export class Scene {
   }
   room(s) {
     const ctx = this.ctx;
-    ctx.fillStyle = '#f3f5f6'; ctx.fillRect(-400, -400, W + 800, H + 800);
+    const bg = ctx.createLinearGradient(0, -100, 0, 420); bg.addColorStop(0, '#eef2fa'); bg.addColorStop(1, '#e6eef6'); ctx.fillStyle = bg; ctx.fillRect(-400, -400, W + 800, H + 800);
     // back wall cabinets
-    ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#dde1e4'; ctx.lineWidth = 2;
-    for (let i = -2; i < 8; i++) { ctx.fillRect(i * 130 + 10, 40, 118, 150); ctx.strokeRect(i * 130 + 10, 40, 118, 150); ctx.fillStyle = '#c5cbd1'; ctx.fillRect(i * 130 + 50, 175, 38, 5); ctx.fillStyle = '#ffffff'; }
+    ctx.fillStyle = 'rgba(255,255,255,.7)'; ctx.strokeStyle = 'rgba(160,180,205,.35)'; ctx.lineWidth = 2;
+    for (let i = -2; i < 8; i++) { ctx.beginPath(); ctx.roundRect(i * 130 + 10, 40, 118, 150, 10); ctx.fill(); ctx.stroke(); ctx.fillStyle = 'rgba(160,180,205,.6)'; ctx.beginPath(); ctx.roundRect(i * 130 + 50, 172, 38, 5, 3); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,.7)'; }
     // bench
-    ctx.fillStyle = '#232527'; ctx.fillRect(-400, 400, W + 800, 26);
-    ctx.fillStyle = '#ffffff'; ctx.fillRect(-400, 426, W + 800, 200);
-    ctx.strokeStyle = '#dde1e4'; for (let i = -3; i < 9; i++) { ctx.strokeRect(i * 120, 432, 112, 90); ctx.fillStyle = '#c5cbd1'; ctx.fillRect(i * 120 + 40, 444, 32, 4); ctx.fillStyle = '#ffffff'; }
+    ctx.fillStyle = '#2f3846'; ctx.fillRect(-400, 400, W + 800, 22);
+    ctx.fillStyle = '#f7f9fc'; ctx.fillRect(-400, 422, W + 800, 200);
+    ctx.strokeStyle = 'rgba(160,180,205,.35)'; for (let i = -3; i < 9; i++) { ctx.beginPath(); ctx.roundRect(i * 120 + 4, 432, 112, 90, 8); ctx.stroke(); ctx.fillStyle = 'rgba(160,180,205,.6)'; ctx.fillRect(i * 120 + 44, 444, 32, 4); }
   }
   glass(path) {
     const ctx = this.ctx;
@@ -136,7 +136,7 @@ export class Scene {
     }
     this.glass(path);
     ctx.strokeStyle = '#2b2f33'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(cx - nw / 2 - 4, cy - r - 130); ctx.lineTo(cx + nw / 2 + 4, cy - r - 130); ctx.stroke();
-    ctx.fillStyle = '#5e666e'; ctx.font = '13px IBM Plex Mono'; ctx.fillText('100 mL', cx + 22, cy - r - 126);
+    ctx.fillStyle = '#5e666e'; ctx.font = '13px DM Sans'; ctx.fillText('100 mL', cx + 22, cy - r - 126);
     ctx.fillStyle = '#2b2f33'; ctx.fillText('calibration mark', cx + 22, cy - r - 110);
   }
   burette(cx, top, len, liq, small, tipY) {
@@ -176,7 +176,7 @@ export class Scene {
     ctx.fillStyle = '#c4122f'; ctx.fillRect(cx - 14, bottom + 6, 28, 7);
     ctx.strokeStyle = 'rgba(90,110,125,.85)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(cx, bottom); ctx.lineTo(cx, bottom + 34); ctx.stroke();
     if (s.drip) { const d = (this.time * 1.0) % 1; ctx.fillStyle = 'rgba(200,220,240,.95)'; ctx.beginPath(); ctx.arc(cx, bottom + 34 + d * 40, 3.5, 0, 7); ctx.fill(); }
-    ctx.fillStyle = '#5e666e'; ctx.font = '13px IBM Plex Sans'; ctx.fillText('resin bed', cx + 80, resinTop + 60); ctx.fillText('stopcock', cx + 80, bottom + 12);
+    ctx.fillStyle = '#5e666e'; ctx.font = '13px DM Sans'; ctx.fillText('resin bed', cx + 80, resinTop + 60); ctx.fillText('stopcock', cx + 80, bottom + 12);
   }
   dish(cx, base, liq, sol) {
     const ctx = this.ctx, r = 110;
@@ -194,7 +194,7 @@ export class Scene {
     this.glass(fp);
     ctx.strokeStyle = 'rgba(90,110,125,.85)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(cx + 22, base - 175); ctx.lineTo(cx + 60, base - 185); ctx.stroke();
     ctx.strokeStyle = '#8a6d4b'; ctx.lineWidth = 9; ctx.beginPath(); ctx.moveTo(cx + 60, base - 185); ctx.quadraticCurveTo(cx + 160, base - 200, cx + 200, base - 60); ctx.stroke();
-    ctx.fillStyle = '#5e666e'; ctx.font = '13px IBM Plex Sans'; ctx.fillText('to vacuum line', cx + 150, base - 30);
+    ctx.fillStyle = '#5e666e'; ctx.font = '13px DM Sans'; ctx.fillText('to vacuum line', cx + 150, base - 30);
     // stopper + funnel
     ctx.fillStyle = '#3a3d40'; ctx.fillRect(cx - 24, base - 212, 48, 24);
     ctx.fillStyle = '#f7f4ee'; ctx.strokeStyle = '#b8b0a2'; ctx.lineWidth = 3;
@@ -216,7 +216,7 @@ export class Scene {
       else { ctx.fillStyle = '#fff'; ctx.strokeStyle = '#9aa1a8'; ctx.fillRect(cx - 40, base - 136, 80, 50); ctx.strokeRect(cx - 40, base - 136, 80, 50); ctx.fillStyle = sol.color; ctx.beginPath(); ctx.ellipse(cx, base - 92, 30, 6, 0, 0, 7); ctx.fill(); }
     }
     ctx.fillStyle = '#1b2a1f'; ctx.fillRect(cx - 90, base - 52, 180, 34);
-    ctx.fillStyle = '#7dff9b'; ctx.font = '24px IBM Plex Mono'; ctx.textAlign = 'center'; ctx.fillText(readout || '0.0000 g', cx, base - 27); ctx.textAlign = 'left';
+    ctx.fillStyle = '#7dff9b'; ctx.font = '24px DM Sans'; ctx.textAlign = 'center'; ctx.fillText(readout || '0.0000 g', cx, base - 27); ctx.textAlign = 'left';
   }
   spectro(s, p) {
     const ctx = this.ctx;
@@ -224,7 +224,7 @@ export class Scene {
     ctx.strokeStyle = '#3b4248'; ctx.lineWidth = 2; ctx.strokeRect(60, 60, 680, 330);
     // scale
     const x = nm => 100 + (nm - 380) / (720 - 380) * 600;
-    ctx.fillStyle = '#9aa1a8'; ctx.font = '12px IBM Plex Mono';
+    ctx.fillStyle = '#9aa1a8'; ctx.font = '12px DM Sans';
     for (let i = 0; i <= 10; i++) { const xx = 100 + i * 60; ctx.fillRect(xx, 330, 1, 12); ctx.fillText(String(i), xx - 4, 358); for (let k = 1; k < 10 && i < 10; k++) ctx.fillRect(xx + k * 6, 330, 1, 5); }
     ctx.fillText('scale (mm)', 640, 376);
     if (s.continuous) {
@@ -236,9 +236,9 @@ export class Scene {
       const a = Math.min(1, Math.max(0, p * 2.2 - i * .25));
       ctx.globalAlpha = a; ctx.fillStyle = nmColor(nm); ctx.shadowColor = nmColor(nm); ctx.shadowBlur = 18;
       ctx.fillRect(x(nm) - 2.5, 120, 5, 190); ctx.shadowBlur = 0; ctx.globalAlpha = 1;
-      if (a > .5) { ctx.fillStyle = '#cfd5da'; ctx.font = '12px IBM Plex Mono'; ctx.fillText(nm.toFixed(1) + ' nm', x(nm) - 26, 110 - (i % 2) * 16); }
+      if (a > .5) { ctx.fillStyle = '#cfd5da'; ctx.font = '12px DM Sans'; ctx.fillText(nm.toFixed(1) + ' nm', x(nm) - 26, 110 - (i % 2) * 16); }
     });
-    ctx.fillStyle = '#cfd5da'; ctx.font = '14px IBM Plex Sans'; ctx.fillText('View through the spectroscope', 76, 86);
+    ctx.fillStyle = '#cfd5da'; ctx.font = '14px DM Sans'; ctx.fillText('View through the spectroscope', 76, 86);
   }
   burnerScene(s, p) {
     const ctx = this.ctx, cx = 400, base = 400;
@@ -270,17 +270,17 @@ export class Scene {
     };
     if (to && to !== f) { fl(f, 1 - t); fl(to, t); } else fl(f, 1);
     if (s.wire) { ctx.strokeStyle = '#b9bec3'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(560, 120); ctx.lineTo(cx + 6, top - 60); ctx.stroke(); ctx.beginPath(); ctx.arc(cx, top - 62, 7, 0, 7); ctx.stroke(); }
-    ctx.fillStyle = '#5e666e'; ctx.font = '13px IBM Plex Sans';
+    ctx.fillStyle = '#5e666e'; ctx.font = '13px DM Sans';
     ctx.fillText('barrel (air)', cx + 22, base - 52); ctx.fillText('needle valve (gas)', cx + 26, base - 20); ctx.fillText('bench gas valve', 610, 292);
   }
   meltemp(cx, base, readout, p) {
     const ctx = this.ctx;
     ctx.fillStyle = '#3c4f73'; ctx.fillRect(cx - 120, base - 220, 240, 220);
     ctx.fillStyle = '#1b1f24'; ctx.fillRect(cx - 80, base - 200, 160, 50);
-    ctx.fillStyle = '#ff7043'; ctx.font = '26px IBM Plex Mono'; ctx.textAlign = 'center'; ctx.fillText((120 + 52 * p).toFixed(1) + ' °C', cx, base - 166); ctx.textAlign = 'left';
+    ctx.fillStyle = '#ff7043'; ctx.font = '26px DM Sans'; ctx.textAlign = 'center'; ctx.fillText((120 + 52 * p).toFixed(1) + ' °C', cx, base - 166); ctx.textAlign = 'left';
     ctx.fillStyle = '#e9ecef'; for (let i = 0; i < 3; i++) ctx.fillRect(cx - 40 + i * 30, base - 290, 6, 110);
     ctx.fillStyle = '#ffffff'; ctx.fillRect(cx - 40, base - 200, 6, 14); ctx.fillRect(cx - 10, base - 200, 6, 14);
-    ctx.fillStyle = '#cfd5da'; ctx.font = '12px IBM Plex Sans'; ctx.fillText('crude', cx - 60, base - 296); ctx.fillText('pure', cx - 12, base - 296);
+    ctx.fillStyle = '#cfd5da'; ctx.font = '12px DM Sans'; ctx.fillText('crude', cx - 60, base - 296); ctx.fillText('pure', cx - 12, base - 296);
     ctx.fillStyle = '#9fb2d6'; ctx.fillRect(cx - 60, base - 120, 120, 70); ctx.fillStyle = '#ffd36e'; ctx.globalAlpha = .5 + .5 * p; ctx.beginPath(); ctx.arc(cx, base - 85, 22, 0, 7); ctx.fill(); ctx.globalAlpha = 1;
   }
   solid(sol, cx, base, w, liq) {
@@ -376,27 +376,27 @@ export class Scene {
     ctx.fillStyle = '#f7f8f9'; ctx.fillRect(-60, -20, 90, 520); ctx.fillRect(770, -20, 90, 520); ctx.fillRect(-60, -20, 920, 60);
     ctx.fillStyle = 'rgba(200,225,240,.18)'; ctx.fillRect(30, 40, 740, 90);
     ctx.strokeStyle = '#c5cbd1'; ctx.lineWidth = 3; ctx.strokeRect(30, 40, 740, 90);
-    ctx.fillStyle = '#c4122f'; ctx.font = '700 16px Barlow Condensed'; ctx.fillText('FUME HOOD · SASH LOWERED', 40, 30);
+    ctx.fillStyle = '#c4122f'; ctx.font = '600 15px DM Sans'; ctx.fillText('FUME HOOD · SASH LOWERED', 40, 30);
     ctx.fillStyle = '#e8761b'; ctx.beginPath(); ctx.arc(-15, 200, 10, 0, 7); ctx.fill(); ctx.fillStyle = '#2b8a57'; ctx.beginPath(); ctx.arc(-15, 240, 10, 0, 7); ctx.fill();
   }
   snorkel(cx) {
     const ctx = this.ctx;
     ctx.strokeStyle = '#d8dcdf'; ctx.lineWidth = 26; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(cx + 260, -40); ctx.lineTo(cx + 180, 60); ctx.lineTo(cx + 40, 120); ctx.stroke(); ctx.lineCap = 'butt';
     ctx.fillStyle = '#c5cbd1'; ctx.beginPath(); ctx.ellipse(cx + 20, 140, 50, 18, -.3, 0, 7); ctx.fill();
-    ctx.fillStyle = '#5e666e'; ctx.font = '13px IBM Plex Sans'; ctx.fillText('snorkel', cx + 90, 160);
+    ctx.fillStyle = '#5e666e'; ctx.font = '13px DM Sans'; ctx.fillText('snorkel', cx + 90, 160);
   }
   thermo(x, base, t) {
     const ctx = this.ctx;
     ctx.fillStyle = '#fff'; ctx.strokeStyle = '#9aa1a8'; ctx.lineWidth = 2; ctx.fillRect(x, base - 300, 10, 270); ctx.strokeRect(x, base - 300, 10, 270);
     ctx.fillStyle = '#c4122f'; ctx.fillRect(x + 3, base - 160, 4, 130); ctx.beginPath(); ctx.arc(x + 5, base - 28, 8, 0, 7); ctx.fill();
-    ctx.fillStyle = '#232527'; ctx.font = '16px IBM Plex Mono'; ctx.fillText(t, x + 18, base - 160);
+    ctx.fillStyle = '#232527'; ctx.font = '16px DM Sans'; ctx.fillText(t, x + 18, base - 160);
   }
   phPaper(cx, p) {
     const ctx = this.ctx;
     ctx.fillStyle = '#fff'; ctx.fillRect(cx + 120, 380, 120, 18);
     ctx.fillStyle = mix('#f2d16b', '#e2a64a', .2); ctx.fillRect(cx + 140, 382, 14, 14);
     ctx.fillStyle = '#f2d16b'; ctx.fillRect(cx + 200, 382, 14, 14);
-    ctx.fillStyle = '#5e666e'; ctx.font = '12px IBM Plex Sans'; ctx.fillText('eluate', cx + 128, 414); ctx.fillText('DI water', cx + 190, 414);
+    ctx.fillStyle = '#5e666e'; ctx.font = '12px DM Sans'; ctx.fillText('eluate', cx + 128, 414); ctx.fillText('DI water', cx + 190, 414);
   }
 }
 

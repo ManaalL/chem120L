@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3D Lab · CHEM 120L Lab</title>
+<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/lab.css">
+</head>
+<body class="labpage">
+<canvas id="gl"></canvas>
+<div id="cross"></div>
+<div id="prompt" style="display:none"></div>
+<div id="hint">Click to look around · <kbd>W A S D</kbd> to walk · <kbd>E</kbd> to use</div>
+<div id="hud">
+  <a class="back" href="index.html"><span class="orb"></span> CHEM 120L <i>Lab</i></a>
+  <div class="hcard" id="obj"></div>
+  <div class="hrow">
+    <div class="hcard small" id="score"></div>
+    <div class="hcard small" id="burnerState"></div>
+  </div>
+  <div class="hbtns">
+    <button id="btnSheet">Data sheet <kbd>Tab</kbd></button>
+    <button id="btnEPS">Procedure <kbd>M</kbd></button>
+    <button id="btnTA">Ask the TA</button>
+  </div>
+</div>
+<div id="toasts"></div>
+<div id="panel" class="lpanel"></div>
+<div id="sheet" class="drawer"></div>
+<div id="eps" class="drawer left"></div>
+<div id="start"></div>
+<script type="module" src="js/lab/lab.js"></script>
+</body>
+</html>

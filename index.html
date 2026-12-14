@@ -11,7 +11,7 @@
   <section class="hero">
     <div>
       <div class="sticker">University of Waterloo · CHEM 120L</div>
-      <h1>Do the lab before you do the lab.</h1>
+      <h1>The CHEM 120L lab, open <em>any time</em>.</h1>
       <p class="lead">Five experiments you can read, watch, zoom into at the molecular level and then run yourself in a 3D lab, with a TA marking your technique. Then test yourself the way the exam will.</p>
       <div style="display:flex;gap:10px;flex-wrap:wrap">
         <a class="btn" href="experiment.html?id=1">Start with Experiment 1</a>
@@ -22,12 +22,12 @@
     </div>
     <div class="hero-art"><canvas id="hero"></canvas></div>
   </section>
-  <div class="sticker dark" style="margin-bottom:10px">Experiments</div>
+  <h2 style="margin-bottom:14px">The five experiments</h2>
   <div class="grid g3" id="cards"></div>
   <div class="grid g3" style="margin-top:16px">
-    <a class="cab pad handle expcard" href="exam.html" style="--c:#c4122f"><div class="num">EXAM</div><h3>Mock exams</h3><p>50 multiple-choice questions in 2 hours, mixed across all five experiments, safety and techniques. New numbers every time.</p></a>
-    <a class="cab pad handle expcard" href="lab.html?mode=open" style="--c:#4f7db5"><div class="num">OPEN LAB</div><h3>Free bench</h3><p>Every chemical and every piece of glassware from the course. Mix anything and see what happens, down to the molecules.</p></a>
-    <a class="cab pad handle expcard" href="experiment.html?id=gen" style="--c:#5e666e"><div class="num">ALL EXPERIMENTS</div><h3>Safety, techniques & reports</h3><p>Glassware accuracy, sig figs, the Bunsen burner, burette and pipette technique, and how reports are marked.</p></a>
+    <a class="cab pad expcard" href="exam.html" style="--c:#8f82c9"><div class="num">Final exam</div><h3>Mock exams</h3><p>50 multiple-choice questions in 2 hours, mixed across all five experiments, safety and techniques. New numbers every time.</p></a>
+    <a class="cab pad expcard" href="lab.html?mode=open" style="--c:#4f7db5"><div class="num">Open lab</div><h3>Free bench</h3><p>Every chemical and every piece of glassware from the course. Mix anything and see what happens, down to the molecules.</p></a>
+    <a class="cab pad expcard" href="experiment.html?id=gen" style="--c:#4fa5a0"><div class="num">All experiments</div><h3>Safety, techniques & reports</h3><p>Glassware accuracy, sig figs, the Bunsen burner, burette and pipette technique, and how reports are marked.</p></a>
   </div>
 </main>
 <script type="module">
@@ -38,8 +38,8 @@ import { Scene } from './js/scene.js';
 chrome('home');
 document.getElementById('cards').innerHTML = EXPS.map(e => {
   const q = store('quiz:' + e.id) || 0, t = store('test:' + e.id) || 0;
-  return `<a class="cab expcard" href="experiment.html?id=${e.id}" style="--c:${e.color}"><div class="bar"></div><div class="pad" style="padding-top:12px">
-    <div class="num">${e.code.toUpperCase()}</div><h3>${fmt(e.title)}</h3><p>${fmt(e.subtitle)}</p>
+  return `<a class="cab expcard" href="experiment.html?id=${e.id}" style="--c:${e.color}"><div class="bar" data-n="${e.id}"></div><div class="pad" style="padding-top:12px">
+    <div class="num">${e.code}</div><h3>${fmt(e.title)}</h3><p>${fmt(e.subtitle)}</p>
     <div class="chips"><span class="pill">${e.steps.length} steps</span><span class="pill">Quiz best ${q}%</span><span class="pill">Test best ${t}%</span></div>
     <div class="progress" style="margin-top:10px"><i style="width:${Math.max(q, t)}%"></i></div></div></a>`;
 }).join('');

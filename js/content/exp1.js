@@ -5,7 +5,7 @@ const exp1 = {
   code: 'Exp 1',
   title: 'Reactions of Copper',
   subtitle: 'Cycling copper through five compounds and recovering it as metal',
-  color: '#c46a2b',
+  color: '#c7835a',
   report: 'Modified formal report (report sheets + formal introduction)',
   techniques: ['Quantitative transfer', 'Decanting', 'Vacuum filtration', 'Bunsen burner', 'Analytical and top-loading balances', 'Fume hood and snorkel use'],
   examFocus: [

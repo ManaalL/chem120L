@@ -10,7 +10,7 @@ const exp2 = {
   code: 'Exp 2',
   title: 'Titration as an Analysis Tool',
   subtitle: 'Standardizing NaOH and identifying an unknown solid acid',
-  color: '#c2185b',
+  color: '#c46b8f',
   report: 'Modified formal report (report sheets + formal introduction)',
   techniques: ['Weighing by difference', 'Quantitative transfer', 'Volumetric flask', 'Volumetric pipette', 'Burette and titration', 'Analytical balance'],
   examFocus: [

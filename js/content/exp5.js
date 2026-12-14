@@ -15,7 +15,7 @@ const exp5 = {
   code: 'Exp 5',
   title: 'Emission Spectra & Electronic Structure of Atoms',
   subtitle: 'Calibrating a spectroscope, measuring the hydrogen spectrum and finding the Rydberg constant',
-  color: '#6a3fb5',
+  color: '#8a78cf',
   report: 'Informal report, due at the end of the lab',
   techniques: ['Spectroscope calibration', 'Bunsen burner', 'Flame tests with nickel wire', 'Graphing (Appendix B)'],
   examFocus: [

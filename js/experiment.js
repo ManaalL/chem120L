@@ -90,7 +90,7 @@ function watch() {
       <p>${fmt(s.do)}</p>
       <div class="box why" id="whybox"><span class="k">Why</span>${fmt(s.why)}</div>
       ${s.record ? `<div class="box rec"><span class="k">Write on your data sheet</span>${fmt(s.record)}</div>` : ''}
-      ${s.zoom ? `<div class="box" style="background:#0f1720;color:#cfe0ee"><span class="k" style="color:#9fd3ee">Molecular view</span>${fmt(s.zoom.caption)}</div>` : ''}`;
+      ${s.zoom ? `<div class="box" style="background:linear-gradient(135deg,#1b2a44,#243a5e);color:#dce8f6"><span class="k" style="color:#a9cdf2">Molecular view</span>${fmt(s.zoom.caption)}</div>` : ''}`;
     pane.querySelectorAll('#tl button').forEach((b, j) => { b.className = j < i ? 'done' : j === i ? 'cur' : ''; });
     updateCap();
     if (auto) speak(s.title + '. ' + s.do + (zoomed && s.zoom ? ' ' + s.zoom.caption : ''));
@@ -127,10 +127,10 @@ function watch() {
 function practice() {
   setTAContext({ step: null });
   pane.innerHTML = `<div class="grid g2">
-    <div class="cab pad handle"><div class="sticker">Practice mode</div><h3>On your own</h3>
+    <div class="cab pad"><div class="sticker">Practice mode</div><h3>On your own</h3>
       <p>Walk the lab in first person, get your equipment from the storeroom and drawers, measure, react and record. Nobody interrupts you. At the end the TA marks your whole run: technique, safety, data sheet and your final result with % error.</p>
       <a class="btn" href="lab.html?exp=${E.id}&ta=end">Start practice run</a></div>
-    <div class="cab pad handle"><div class="sticker">TA mode</div><h3>Graded as you go</h3>
+    <div class="cab pad"><div class="sticker">TA mode</div><h3>Graded as you go</h3>
       <p>A TA watches every move. Adding acid outside the hood, leaving the burner on, reading a burette at an angle, skipping a data sheet entry: you hear about it the moment it happens and lose the mark, like a real lab performance grade.</p>
       <a class="btn red" href="lab.html?exp=${E.id}&ta=live">Start with TA watching</a></div></div>
     <div class="cab pad" style="margin-top:16px"><h3>Controls</h3>

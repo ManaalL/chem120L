@@ -12,7 +12,7 @@ const exp3 = {
   code: 'Exp 3',
   title: 'Introduction to Chromatography',
   subtitle: 'Quantifying copper in solution with ion-exchange chromatography and titration',
-  color: '#1f6fb2',
+  color: '#4a86c5',
   report: 'Modified formal report (report sheets + formal conclusion)',
   techniques: ['Volumetric pipette', 'Burette and titration', 'Ion-exchange column', 'pH paper'],
   examFocus: [
