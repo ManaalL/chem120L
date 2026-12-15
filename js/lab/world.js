@@ -1,4 +1,5 @@
-import * as THREE from '../../vendor/three.module.js';
+import * as THREE from 'three';
+import { buildItem } from './items.js';
 
 // Builds the lab room. Returns { scene, interactables, colliders, spots }
 // Units: metres. Room spans x -10..10, z -7..7. Door at front (z = +7).
@@ -49,12 +50,12 @@ function floorTex() {
 
 export function buildWorld() {
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0xe9edf0);
-  scene.fog = new THREE.Fog(0xe9edf0, 18, 34);
-  const interactables = [], colliders = [], spots = {};
+  scene.background = new THREE.Color(0xeef2f6);
+  scene.fog = new THREE.Fog(0xeef2f6, 26, 48);
+  const interactables = [], colliders = [], spots = {}, surfaces = [];
   const M = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: .6, metalness: 0, ...o });
   const mat = {
-    cab: M(C.cabinet, { roughness: .45 }), epoxy: M(C.epoxy, { roughness: .35 }), steel: M(C.steel, { metalness: .5, roughness: .35 }),
+    cab: M(0xf7f8fa, { roughness: .38 }), epoxy: M(0x2a2f36, { roughness: .22, metalness: .05 }), steel: M(C.steel, { metalness: .5, roughness: .35 }),
     wall: M(C.wall, { roughness: .9 }), duct: M(C.duct, { roughness: .5, metalness: .1 }),
     glass: new THREE.MeshPhysicalMaterial({ color: C.glass, transparent: true, opacity: .22, roughness: .05, metalness: 0, side: THREE.DoubleSide, depthWrite: false }),
   };
@@ -64,12 +65,19 @@ export function buildWorld() {
   const interact = (mesh, id, label) => { mesh.traverse(o => { o.userData.station = id; o.userData.label = label; }); interactables.push(mesh); return mesh; };
 
   // lights
-  scene.add(new THREE.HemisphereLight(0xffffff, 0xb8c2cc, 1.5));
-  const sun = new THREE.DirectionalLight(0xffffff, 1.1); sun.position.set(-6, 10, 4); scene.add(sun);
-  [[-5, 0], [0, 0], [5, 0], [-5, -5], [0, -5], [5, -5], [-5, 5], [5, 5]].forEach(([x, z]) => { const p = new THREE.PointLight(0xffffff, 6, 10, 1.6); p.position.set(x, 3.2, z); scene.add(p); });
+  scene.add(new THREE.HemisphereLight(0xffffff, 0xc4ccd6, .55));
+  const sun = new THREE.DirectionalLight(0xfff6ea, 1.6); sun.position.set(-7, 11, 3); sun.castShadow = true;
+  sun.shadow.mapSize.set(2048, 2048); sun.shadow.camera.left = -11; sun.shadow.camera.right = 11; sun.shadow.camera.top = 9; sun.shadow.camera.bottom = -9; sun.shadow.camera.far = 30; sun.shadow.bias = -.0004; sun.shadow.normalBias = .02; sun.shadow.radius = 4;
+  scene.add(sun);
+  [[-5, -1], [0, -1], [5, -1]].forEach(([x, z]) => { const p = new THREE.PointLight(0xffffff, 3, 9, 1.8); p.position.set(x, 3.2, z); scene.add(p); });
+  // daylight windows on the west wall and back wall
+  const winM = new THREE.MeshBasicMaterial({ color: 0xe9f4ff });
+  const frameM = M(0xdfe5eb, { roughness: .5 });
+  [[-9.94, 1.9, -1.2, Math.PI / 2], [-9.94, 1.9, 1.6, Math.PI / 2]].forEach(([x, y, z, r]) => { const w = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 1.6), winM); w.position.set(x, y, z); w.rotation.y = r; scene.add(w); for (let i = -1; i <= 1; i++) { const m = new THREE.Mesh(new THREE.BoxGeometry(.06, 1.7, .05), frameM); m.position.set(x + .03, y, z + i * 1.1); scene.add(m); } const mh = new THREE.Mesh(new THREE.BoxGeometry(.06, .05, 2.3), frameM); mh.position.set(x + .03, y, z); scene.add(mh); });
+  const bwin = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 1.5), winM); bwin.position.set(6.4, 2.1, -6.94); scene.add(bwin);
 
   // floor + stripe
-  const fl = new THREE.Mesh(new THREE.PlaneGeometry(20, 14), M(0xffffff, { map: floorTex(), roughness: .8 }));
+  const fl = new THREE.Mesh(new THREE.PlaneGeometry(20, 14), M(0xffffff, { map: floorTex(), roughness: .55 })); fl.receiveShadow = true;
   fl.rotation.x = -Math.PI / 2; scene.add(fl);
   const stripeM = M(C.stripe, { roughness: .7 });
   const stripe = (w, d, x, z) => { const s = new THREE.Mesh(new THREE.PlaneGeometry(w, d), stripeM); s.rotation.x = -Math.PI / 2; s.position.set(x, .003, z); scene.add(s); };
@@ -90,7 +98,7 @@ export function buildWorld() {
   for (let x = -7.5; x <= 7.5; x += 3.75) for (const z of [-4.8, -.6, 3.6]) { box(1.5, .06, .32, mat.cab, x, 3.4, z); box(1.4, .02, .24, lightM, x, 3.36, z); }
 
   // ---- islands (lab benches) ----
-  const benchTop = (w, d, x, z) => box(w, .05, d, mat.epoxy, x, .92, z);
+  const benchTop = (w, d, x, z) => { const t = box(w, .05, d, mat.epoxy, x, .92, z); surfaces.push(t); return t; };
   function island(x, z, len, name, mine) {
     const g = new THREE.Group(); scene.add(g);
     // cabinets on both long sides
@@ -173,7 +181,7 @@ export function buildWorld() {
     // lower cabinet with labels
     const lc = new THREE.Mesh(new THREE.BoxGeometry(1.2, .88, 2.2), [mat.cab, new THREE.MeshStandardMaterial({ map: drawerTex(1, 2, { label: h.id === 'hood-acid' ? 'ACID' : h.id === 'hood-waste' ? 'FLAMMABLE  KEEP FIRE AWAY' : '' }), roughness: .5 }), mat.cab, mat.cab, mat.cab, mat.cab]);
     lc.position.set(0, .44, 0); g.add(lc);
-    box(1.1, .05, 2.2, mat.epoxy, -.05, .9, 0, g);
+    surfaces.push(box(1.1, .05, 2.2, mat.epoxy, -.05, .9, 0, g));
     // hood body
     box(1.2, 1.5, .12, mat.cab, 0, 1.7, -1.1, g); box(1.2, 1.5, .12, mat.cab, 0, 1.7, 1.1, g); box(1.2, .55, 2.3, mat.cab, 0, 2.72, 0, g); box(.1, 1.5, 2.2, mat.cab, .55, 1.7, 0, g);
     const sash = box(.03, .95, 2.05, mat.glass, -.6, 1.75, 0, g);
@@ -202,7 +210,7 @@ export function buildWorld() {
   // ---- side dispensing bench along back wall ----
   const sideG = new THREE.Group(); scene.add(sideG);
   for (let i = 0; i < 8; i++) { const c = new THREE.Mesh(new THREE.BoxGeometry(.9, .88, .75), [mat.cab, mat.cab, mat.cab, mat.cab, new THREE.MeshStandardMaterial({ map: drawerTex(3, 1, { label: i === 1 ? 'BASE' : i === 2 ? 'BASE' : '' }), roughness: .5 }), mat.cab]); c.position.set(-2.6 + i * .9, .44, -6.55); sideG.add(c); }
-  box(7.3, .05, .8, mat.epoxy, .55, .9, -6.55);
+  surfaces.push(box(7.3, .05, .8, mat.epoxy, .55, .9, -6.55));
   box(7.3, .03, .4, mat.cab, .55, 1.8, -6.75); box(7.3, .03, .4, mat.cab, .55, 2.3, -6.75);
   collide(-3.1, 4.2, -7, -6.1);
   // reagent bottles
@@ -226,7 +234,7 @@ export function buildWorld() {
 
   // ---- storeroom window on west wall ----
   const store = new THREE.Group(); store.position.set(-9.9, 0, 4.2); scene.add(store);
-  box(.5, 1.0, 2.6, mat.cab, .2, .5, 0, store); box(.6, .05, 2.6, mat.epoxy, .25, 1.02, 0, store);
+  box(.5, 1.0, 2.6, mat.cab, .2, .5, 0, store); surfaces.push(box(.6, .05, 2.6, mat.epoxy, .25, 1.02, 0, store));
   box(.05, 1.4, 2.4, M(0xdfe6ee), -.02, 1.75, 0, store); for (let i = 0; i < 9; i++) box(.18, .22, .14, M([0xcfe3f0, 0xf4f1e8, 0xd8cdb8][i % 3], { transparent: true, opacity: .9 }), -.12, 1.42 + Math.floor(i / 3) * .35, -.8 + (i % 3) * .8);
   const shelfM = M(0xbfc6cc); for (let i = 0; i < 3; i++) box(.02, .02, 2.2, shelfM, -.02, 1.3 + i * .35, 0);
   const ssign = new THREE.Mesh(new THREE.PlaneGeometry(2.4, .42), new THREE.MeshBasicMaterial({ map: labelTex([{ t: 'STOREROOM', font: '700 96px DM Sans, sans-serif' }, { t: 'SIGN OUT EQUIPMENT HERE', font: '600 46px DM Sans, sans-serif', fg: '#232527' }], { w: 900, h: 160 }) }));
@@ -262,5 +270,37 @@ export function buildWorld() {
   ssg.position.set(-8.8, 2.1, 6.93); ssg.rotation.y = Math.PI; scene.add(ssg);
   interact(shower, 'safety', 'Safety shower & eyewash');
 
-  return { scene, interactables, colliders, spots };
+  // ---- props: glassware on the benches, stools, poster, clock, extinguisher ----
+  const props = [
+    ['250 mL beaker', '#bfe0f2', -5.25, -2.4], ['125 mL Erlenmeyer flask', '#f7c9dc', -5.75, -1.8], ['100 mL volumetric flask', null, -5.3, 1.2], ['50 mL beaker', '#3c9bd1', -5.8, .4],
+    ['250 mL Erlenmeyer flask', '#eef5f8', 2.85, -2.2], ['250 mL beaker', '#efe7d6', 3.35, -1.1], ['10 mL graduated cylinder', null, 2.9, .9], ['wash bottle', null, 3.3, 1.6],
+    ['wash bottle', null, -.95, -2.6], ['100 mL beaker', null, -.9, -3.3],
+  ];
+  props.forEach(([n, c, x, z]) => { const m = buildItem(n, c); m.position.set(x, .945, z); m.rotation.y = x * 3; scene.add(m); });
+  // reagent bottles on the island shelves
+  const bottle = (x, y, z, col) => { const b = new THREE.Group(); b.position.set(x, y, z); scene.add(b); const body = new THREE.Mesh(new THREE.CylinderGeometry(.045, .045, .14, 18), M(col, { transparent: true, opacity: .88, roughness: .15 })); body.position.y = .07; b.add(body); const cap = new THREE.Mesh(new THREE.CylinderGeometry(.022, .022, .03, 14), M(0x3d6fa8)); cap.position.y = .155; b.add(cap); const lab = new THREE.Mesh(new THREE.CylinderGeometry(.0455, .0455, .05, 18, 1, true), M(0xffffff)); lab.position.y = .07; b.add(lab); };
+  [-5.5, -1.2, 3.1].forEach(ix => { for (let i = 0; i < 5; i++) bottle(ix + (i % 2 ? .1 : -.1), 1.815, -3 + i * 1.3, [0x7b5b3a, 0xf4f8fb, 0x7b5b3a, 0xdfeef8, 0xf4f8fb][i]); });
+  // stools
+  const stoolM = M(0x8ea3bd, { roughness: .5 }), legM = M(0xb9c2cc, { metalness: .6, roughness: .3 });
+  const stool = (x, z) => { const g = new THREE.Group(); g.position.set(x, 0, z); scene.add(g); const seat = new THREE.Mesh(new THREE.CylinderGeometry(.19, .19, .06, 24), stoolM); seat.position.y = .66; g.add(seat); const post = new THREE.Mesh(new THREE.CylinderGeometry(.025, .025, .62, 10), legM); post.position.y = .33; g.add(post); const ring = new THREE.Mesh(new THREE.TorusGeometry(.16, .012, 8, 24), legM); ring.rotation.x = Math.PI / 2; ring.position.y = .25; g.add(ring); const base = new THREE.Mesh(new THREE.CylinderGeometry(.22, .24, .03, 24), legM); base.position.y = .015; g.add(base); };
+  [[-4.55, -2.6], [-6.45, 1.4], [-.25, 2.6], [2.15, -2.8], [4.05, .8], [4.05, -3.1]].forEach(([x, z]) => stool(x, z));
+  // periodic table poster (south wall, by the door, facing in)
+  const pt = document.createElement('canvas'); pt.width = 1024; pt.height = 600; const px = pt.getContext('2d');
+  px.fillStyle = '#ffffff'; px.fillRect(0, 0, 1024, 600);
+  const pos = [[1, 1], [18, 1]]; for (let p = 2; p <= 3; p++) { pos.push([1, p], [2, p]); for (let g = 13; g <= 18; g++) pos.push([g, p]); } for (let p = 4; p <= 7; p++) for (let g = 1; g <= 18; g++) pos.push([g, p]);
+  const syms = 'H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti V Cr Mn Fe Co Ni Cu Zn Ga Ge As Se Br Kr Rb Sr Y Zr Nb Mo Tc Ru Rh Pd Ag Cd In Sn Sb Te I Xe Cs Ba La Hf Ta W Re Os Ir Pt Au Hg Tl Pb Bi Po At Rn Fr Ra Ac Rf Db Sg Bh Hs Mt Ds Rg Cn Nh Fl Mc Lv Ts Og'.split(' ');
+  const order = pos.sort((a, b) => a[1] - b[1] || a[0] - b[0]);
+  order.forEach(([g, p], i) => { const x = 22 + (g - 1) * 54.5, y = 60 + (p - 1) * 70; const hue = g <= 2 ? '#f6d6c8' : g <= 12 ? '#dfe7f7' : g === 18 ? '#e7dcf6' : g === 17 ? '#d8efe6' : '#f2efd8'; px.fillStyle = hue; px.fillRect(x, y, 51, 66); px.fillStyle = '#2a3646'; px.font = '600 22px DM Sans, sans-serif'; px.textAlign = 'center'; px.fillText(syms[i] || '', x + 25, y + 42); px.font = '11px DM Sans, sans-serif'; px.fillText(String(i + 1), x + 25, y + 16); });
+  px.fillStyle = '#2a3646'; px.font = '600 30px DM Sans, sans-serif'; px.textAlign = 'left'; px.fillText('Periodic Table of the Elements', 22, 40);
+  const ptt = new THREE.CanvasTexture(pt); ptt.colorSpace = THREE.SRGBColorSpace;
+  const poster = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 1.4), new THREE.MeshStandardMaterial({ map: ptt, roughness: .7 })); poster.position.set(5.2, 2.0, 6.94); poster.rotation.y = Math.PI; scene.add(poster);
+  // wall clock
+  const clk = document.createElement('canvas'); clk.width = clk.height = 256; const cx = clk.getContext('2d'); cx.fillStyle = '#fff'; cx.beginPath(); cx.arc(128, 128, 124, 0, 7); cx.fill(); cx.strokeStyle = '#2a3646'; cx.lineWidth = 8; cx.stroke(); for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; cx.fillStyle = '#2a3646'; cx.fillRect(128 + Math.sin(a) * 100 - 3, 128 - Math.cos(a) * 100 - 10, 6, 20); } cx.lineWidth = 7; cx.beginPath(); cx.moveTo(128, 128); cx.lineTo(128 + 50, 128 - 40); cx.stroke(); cx.lineWidth = 4; cx.beginPath(); cx.moveTo(128, 128); cx.lineTo(128 - 20, 128 - 90); cx.stroke();
+  const ct = new THREE.CanvasTexture(clk); ct.colorSpace = THREE.SRGBColorSpace; const clock = new THREE.Mesh(new THREE.CircleGeometry(.28, 40), new THREE.MeshBasicMaterial({ map: ct })); clock.position.set(-1, 3.0, -6.93); scene.add(clock);
+  // fire extinguisher by the door
+  const ext = new THREE.Group(); ext.position.set(-1.9, 0, 6.8); scene.add(ext);
+  const eb = new THREE.Mesh(new THREE.CylinderGeometry(.09, .09, .5, 20), M(0xc9302c, { roughness: .35 })); eb.position.y = .85; ext.add(eb); const eh = new THREE.Mesh(new THREE.CylinderGeometry(.03, .04, .08, 12), M(0x2a2f36)); eh.position.y = 1.14; ext.add(eh);
+  // shadows
+  scene.traverse(o => { if (o.isMesh) { const tr = o.material && (o.material.transparent || o.material.isMeshBasicMaterial); o.castShadow = !tr && o !== fl && o.geometry.type !== 'PlaneGeometry'; o.receiveShadow = !tr; } });
+  return { scene, interactables, colliders, spots, surfaces };
 }

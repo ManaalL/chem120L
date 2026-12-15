@@ -72,6 +72,7 @@ export class Scene {
     if (s.stir) this.rod(cx, base, s.vessel);
     if (s.bubbles && (liq ? liq.level > 0.02 : true)) this.bubbles(cx, base, s.vessel, liq);
     if (s.gas) this.gas(s.gas, cx, v === 'beaker' ? base - 190 : base - 200, s.swirl && !s.solid ? 1 - p : 1);
+    if (s.foam) { const ctx2 = this.ctx; const f = Math.min(1, progress * 1.5); ctx2.fillStyle = 'rgba(240,214,140,.95)'; for (let i = 0; i < 26; i++) { const yy = 210 - f * 260 * (i / 26) - 10; ctx2.beginPath(); ctx2.arc(cx + Math.sin(i * 1.7 + this.time * 2) * 40 * (i / 26), yy, 58 - i * .9, 0, 7); ctx2.fill(); } }
     if (s.hood) this.hood();
     if (s.snorkel) this.snorkel(cx);
     if (s.thermo) this.thermo(cx + 60, base, s.thermo);

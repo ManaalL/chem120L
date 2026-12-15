@@ -70,12 +70,13 @@ function watch() {
         <button class="btn ghost sm" id="why">Why?</button>
         <button class="btn ghost sm" id="ask">Ask TA</button>
         <button class="btn ghost sm" id="voice" title="Read aloud">🔈 Voice off</button>
+        <button class="btn ghost sm" id="auto"></button>
       </div></div>
     <div class="timeline" id="tl" style="grid-column:1/-1">${E.steps.map((_, i) => `<button data-i="${i}" title="${plain(E.steps[i].title)}"></button>`).join('')}</div></div>
-    <p style="font-size:14px;color:var(--muted);margin-top:10px">Pause any time. "Zoom in" shows what the molecules are doing; "Why?" explains the reason for the step. When you have watched it, try doing it yourself in the 3D lab.</p>`;
+    <p style="font-size:14px;color:var(--muted);margin-top:10px">Use ▶ for the next step (or turn on auto-advance). "Zoom in" shows the molecules, "Why?" explains the reason for the step. When you have watched it, do it yourself in the 3D lab tutorial.</p>`;
   const cvS = pane.querySelector('#cv-scene'), cvM = pane.querySelector('#cv-mol');
   const scene = new Scene(cvS), mol = new Molecular(cvM);
-  let i = 0, playing = true, zoomed = false, t = 0, voice = store('voice') || false, raf, last = performance.now();
+  let i = 0, playing = true, auto = store('autoAdvance') || false, zoomed = false, t = 0, voice = store('voice') || false, raf, last = performance.now();
   const DUR = 11;
   const resize = () => { scene.resize(); mol.resize(); };
   window.addEventListener('resize', resize);
@@ -112,10 +113,11 @@ function watch() {
   pane.querySelector('#ask').onclick = () => { setPlay(false); openTA(''); };
   const vb = pane.querySelector('#voice'); const vlabel = () => vb.textContent = voice ? '🔊 Voice on' : '🔈 Voice off'; vlabel();
   vb.onclick = () => { voice = !voice; store('voice', voice); vlabel(); if (!voice && window.speechSynthesis) speechSynthesis.cancel(); else speak(E.steps[i].do); };
+  const ab = pane.querySelector('#auto'); const alabel = () => ab.textContent = auto ? '⏭ Auto-advance on' : '⏸ Auto-advance off'; alabel(); ab.onclick = () => { auto = !auto; store('autoAdvance', auto); alabel(); };
   pane.querySelectorAll('#tl button').forEach(b => b.onclick = () => load(+b.dataset.i));
   const loop = now => {
     const dt = Math.min(.05, (now - last) / 1000); last = now;
-    if (playing) { t += dt / DUR; if (t >= 1 && i < E.steps.length - 1) { const speakingNow = voice && window.speechSynthesis && speechSynthesis.speaking; if (!speakingNow) load(i + 1); else t = 1; } }
+    if (playing) { t += dt / DUR; if (t >= 1 && !auto) t = 1; if (auto && t >= 1 && i < E.steps.length - 1) { const speakingNow = voice && window.speechSynthesis && speechSynthesis.speaking; if (!speakingNow) load(i + 1); else t = 1; } }
     const prog = Math.min(1, t * 1.15);
     if (zoomed) mol.draw(prog, dt); else scene.draw(prog, dt);
     raf = requestAnimationFrame(loop);
@@ -126,18 +128,23 @@ function watch() {
 
 function practice() {
   setTAContext({ step: null });
-  pane.innerHTML = `<div class="grid g2">
-    <div class="cab pad"><div class="sticker">Practice mode</div><h3>On your own</h3>
-      <p>Walk the lab in first person, get your equipment from the storeroom and drawers, measure, react and record. Nobody interrupts you. At the end the TA marks your whole run: technique, safety, data sheet and your final result with % error.</p>
-      <a class="btn" href="lab.html?exp=${E.id}&ta=end">Start practice run</a></div>
-    <div class="cab pad"><div class="sticker">TA mode</div><h3>Graded as you go</h3>
-      <p>A TA watches every move. Adding acid outside the hood, leaving the burner on, reading a burette at an angle, skipping a data sheet entry: you hear about it the moment it happens and lose the mark, like a real lab performance grade.</p>
-      <a class="btn red" href="lab.html?exp=${E.id}&ta=live">Start with TA watching</a></div></div>
-    <div class="cab pad" style="margin-top:16px"><h3>Controls</h3>
-    <table class="tbl"><tr><td><b>Click</b> the view</td><td>Lock the mouse and look around</td></tr>
-    <tr><td><b>W A S D</b></td><td>Walk</td></tr><tr><td><b>E</b> or click</td><td>Use what the crosshair is on (cabinets, storeroom window, reagent bottles, balance, your bench)</td></tr>
-    <tr><td><b>Tab</b></td><td>Open your data sheet</td></tr><tr><td><b>Esc</b></td><td>Release the mouse</td></tr></table>
-    <p style="font-size:14px;color:var(--muted);margin:0">Works best on a laptop or desktop with a mouse or trackpad.</p></div>`;
+  pane.innerHTML = `<div class="grid g3">
+    <div class="cab pad"><span class="pill">Start here</span><h3 style="margin-top:8px">Tutorial</h3>
+      <p>A purple marker shows where to go, each step tells you what to do and why, and wrong choices are explained instead of marked. You type your measurements as you take them.</p>
+      <a class="btn" href="lab.html?exp=${E.id}&ta=tutor">Start the tutorial</a></div>
+    <div class="cab pad"><span class="pill">Then</span><h3 style="margin-top:8px">Practice on your own</h3>
+      <p>No markers, no hints. Use your procedure summary (M) like on the real day. The TA marks your technique, safety, data sheet and final result at the end.</p>
+      <a class="btn blue" href="lab.html?exp=${E.id}&ta=end">Practice run</a></div>
+    <div class="cab pad"><span class="pill">Last</span><h3 style="margin-top:8px">TA watching</h3>
+      <p>Marks come off the moment something goes wrong: acid outside the hood, burner left on, reading at an angle, a value you didn't write down.</p>
+      <a class="btn red" href="lab.html?exp=${E.id}&ta=live">Run it with the TA</a></div></div>
+    <div class="cab pad" style="margin-top:18px"><h3>How to move</h3>
+    <table class="tbl"><tr><td><b>W A S D</b> or arrow keys</td><td>Walk (arrow keys left/right turn)</td></tr>
+    <tr><td><b>Drag</b> with the mouse</td><td>Look around. Press <b>L</b> for mouse-look without dragging, <b>Esc</b> to leave it.</td></tr>
+    <tr><td><b>E</b> or click</td><td>Use whatever is in the middle of the screen (cabinets, storeroom window, bottles, balance, your bench)</td></tr>
+    <tr><td><b>1-9</b>, <b>G</b>, <b>Q</b></td><td>Hold a piece of equipment, put it down on a bench, empty your hand</td></tr>
+    <tr><td><b>Tab</b> / <b>M</b></td><td>Data sheet / procedure summary</td></tr></table>
+    <p style="font-size:14px;color:var(--muted);margin:0">Needs a laptop or desktop. It won't work well on a phone.</p></div>`;
 }
 
 function quiz() {

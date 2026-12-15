@@ -6,12 +6,13 @@
 <title>3D Lab · CHEM 120L Lab</title>
 <link rel="stylesheet" href="css/site.css">
 <link rel="stylesheet" href="css/lab.css">
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.js" } }</script>
 </head>
 <body class="labpage">
 <canvas id="gl"></canvas>
 <div id="cross"></div>
 <div id="prompt" style="display:none"></div>
-<div id="hint">Click to look around · <kbd>W A S D</kbd> to walk · <kbd>E</kbd> to use</div>
+<div id="hint"><kbd>W A S D</kbd> walk · drag to look · <kbd>E</kbd> or click to use · <kbd>L</kbd> mouse-look</div>
 <div id="hud">
   <a class="back" href="index.html"><span class="orb"></span> CHEM 120L <i>Lab</i></a>
   <div class="hcard" id="obj"></div>
@@ -26,6 +27,9 @@
   </div>
 </div>
 <div id="toasts"></div>
+<div id="hotbar"></div>
+<div id="heldname"></div>
+<div id="edge" style="display:none"><div class="ar">➜</div><div class="d"></div></div>
 <div id="panel" class="lpanel"></div>
 <div id="sheet" class="drawer"></div>
 <div id="eps" class="drawer left"></div>
